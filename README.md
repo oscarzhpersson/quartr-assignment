@@ -10,11 +10,16 @@ Requires **Node.js 24.20+** and **pnpm 11.24.0**. From the repository root:
 ```sh
 pnpm install
 cp apps/api/.env.example apps/api/.env
-pnpm dev
 ```
 
 Set `SEC_USER_AGENT` in `apps/api/.env` to your application name and contact
-email. Restart the API after changing it.
+email, then start both applications:
+
+```sh
+pnpm dev
+```
+
+Restart the API after changing the environment configuration.
 
 - **Web:** [http://localhost:5173](http://localhost:5173)
 - **API:** [http://localhost:3000](http://localhost:3000)
