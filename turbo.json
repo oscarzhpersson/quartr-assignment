@@ -11,7 +11,8 @@
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "env": ["PORT", "SEC_USER_AGENT"]
     },
     "test": {
       "dependsOn": ["^test"],

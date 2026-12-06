@@ -4,8 +4,15 @@ import type {
   SecSubmissionsResponse,
 } from "./types/sec.js";
 
+const userAgent = process.env.SEC_USER_AGENT?.trim();
+if (!userAgent) {
+  throw new Error(
+    "SEC_USER_AGENT is required. Set it in apps/api/.env (see .env.example).",
+  );
+}
+
 export const SEC_HEADERS = {
-  "User-Agent": "OscarQuartrAssessment your-email@example.com",
+  "User-Agent": userAgent,
   Accept: "application/json",
 };
 
