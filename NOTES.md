@@ -18,3 +18,5 @@ With more time, I would add historical filing support, submissions caching, cons
 There are 14 API tests using mocked SEC responses. The UI was also checked against live data using Codex's browser tools. There are no automated frontend tests yet.
 
 I used Codex to discuss decisions and implement shared types, SEC helpers, response mapping, tests and the frontend. I chose the stack and steered the scope and layout through the conversation.
+
+There doesn't seem to be an explicit export logs button in Codex. I have put the logs, or rather asked it to put the logs, in PROMPT_LOG.md in accordance with the instructions. If you would like more information or to receive the logs in another format please don't hesitate to reach out.
