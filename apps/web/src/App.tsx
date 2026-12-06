@@ -1,8 +1,7 @@
 import { useEffect, useState } from "react";
 import { FilingsView } from "./components/FilingsView";
-import { FilingsSummaryTable } from "./components/FilingsSummaryTable";
+import { SummaryView } from "./components/SummaryView";
 import { Icon } from "./components/Icon";
-import { placeholderSummaries } from "./placeholder-data";
 
 type View = "filings" | "summary";
 const views = [
@@ -45,7 +44,6 @@ export function App() {
           </span>
           <div>
             <p className="text-sm font-semibold tracking-tight">SEC Explorer</p>
-            <p className="mt-0.5 text-sm text-zinc-400">Quartr assessment</p>
           </div>
         </div>
         <nav
@@ -85,33 +83,14 @@ export function App() {
       </aside>
 
       <main className="min-w-0 p-2 md:ml-56 md:p-3 md:pl-0">
-        <div className="min-h-[calc(100dvh-1.5rem)] rounded-[2rem] border border-zinc-200/70 bg-white px-4 py-4 shadow-sm sm:px-5">
+        <div className="min-h-[calc(100dvh-1.5rem)] rounded-2xl border border-zinc-200/70 bg-white px-4 py-4 shadow-sm sm:px-5">
           <div className="mx-auto max-w-6xl">
-            <header className="mb-6 flex items-center gap-2 text-sm text-zinc-400">
-              <span>Workspace</span>
-              <span aria-hidden="true">/</span>
-              <span className="text-zinc-600">
-                {view === "filings" ? "Company filings" : "Filings summary"}
-              </span>
-            </header>
             <div hidden={view !== "filings"}>
               <FilingsView />
             </div>
-            {view === "summary" && (
-              <div className="space-y-8 pt-2">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div>
-                    <h1 className="text-2xl font-semibold tracking-tight text-zinc-950">
-                      Filings summary
-                    </h1>
-                  </div>
-                  <span className="rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-sm text-amber-800">
-                    Placeholder data
-                  </span>
-                </div>
-                <FilingsSummaryTable data={placeholderSummaries} />
-              </div>
-            )}
+            <div hidden={view !== "summary"}>
+              <SummaryView />
+            </div>
           </div>
         </div>
       </main>

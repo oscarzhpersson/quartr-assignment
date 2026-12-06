@@ -1,4 +1,7 @@
-import type { CompanyFilingsResponse } from "@repo/types";
+import type {
+  CompanyFilingsResponse,
+  CompanyFilingsSummary,
+} from "@repo/types";
 
 export async function fetchFilings(
   ticker: string,
@@ -24,6 +27,31 @@ export async function fetchFilings(
     },
   );
 
+  return readResponse<CompanyFilingsResponse>(
+    response,
+    "Could not load filings. Please try again.",
+  );
+}
+
+export async function fetchFilingsSummary(
+  tickers: readonly string[],
+  signal: AbortSignal,
+): Promise<CompanyFilingsSummary[]> {
+  const query = new URLSearchParams({ tickers: tickers.join(",") });
+  const response = await fetch(`/filings/summary?${query}`, {
+    headers: { Accept: "application/json" },
+    signal,
+  });
+  return readResponse<CompanyFilingsSummary[]>(
+    response,
+    "Could not load summaries. Please try again.",
+  );
+}
+
+async function readResponse<T>(
+  response: Response,
+  fallback: string,
+): Promise<T> {
   if (!response.ok) {
     const body: unknown = await response.json().catch(() => null);
     const message =
@@ -32,9 +60,8 @@ export async function fetchFilings(
       "error" in body &&
       typeof body.error === "string"
         ? body.error
-        : "Could not load filings. Please try again.";
+        : fallback;
     throw new Error(message);
   }
-
-  return (await response.json()) as CompanyFilingsResponse;
+  return (await response.json()) as T;
 }
