@@ -31,6 +31,6 @@ export interface CompanyFilingsSummary {
   company: Company;
   /** Counts over the last twelve months; absent form types have zero filings. */
   filingsByForm: Partial<Record<string, number>>;
-  /** Latest exact 10-K filing date across history; null if none exists. */
+  /** Latest exact 10-K filing date in loaded data; null if not found. */
   latest10KDate: string | null;
 }
