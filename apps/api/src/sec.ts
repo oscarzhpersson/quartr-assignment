@@ -1,5 +1,8 @@
 import type { Company } from "@repo/types";
-import type { SecCompanyTickersResponse } from "./types/sec.js";
+import type {
+  SecCompanyTickersResponse,
+  SecSubmissionsResponse,
+} from "./types/sec.js";
 
 export const SEC_HEADERS = {
   "User-Agent": "OscarQuartrAssessment your-email@example.com",
@@ -58,4 +61,58 @@ export async function findCompanyByTicker(
 
   const companies = await companyIndex;
   return companies.get(normalizedTicker);
+}
+
+interface CompanySubmissions {
+  company: Company;
+  submissions: SecSubmissionsResponse;
+}
+
+export class CompanyNotFoundError extends Error {
+  constructor(ticker: string) {
+    super(`Company ticker not found: ${ticker}`);
+    this.name = "CompanyNotFoundError";
+  }
+}
+
+/** Resolves all tickers before downloading submissions; failures reject the call. */
+export async function fetchCompanySubmissions(
+  tickers: readonly string[],
+): Promise<CompanySubmissions[]> {
+  const uniqueTickers = new Set(
+    tickers.map((ticker) => ticker.trim().toUpperCase()),
+  );
+  const companies: Company[] = [];
+
+  for (const ticker of uniqueTickers) {
+    const company = await findCompanyByTicker(ticker);
+    if (!company) {
+      throw new CompanyNotFoundError(ticker);
+    }
+    companies.push(company);
+  }
+
+  const results: CompanySubmissions[] = [];
+
+  // Fetch sequentially to avoid a burst of simultaneous requests to the SEC.
+  for (const company of companies) {
+    const response = await fetch(
+      `https://data.sec.gov/submissions/CIK${company.cik}.json`,
+      {
+        headers: SEC_HEADERS,
+        signal: AbortSignal.timeout(10_000),
+      },
+    );
+
+    if (!response.ok) {
+      throw new Error(
+        `SEC submissions for ${company.ticker} returned HTTP ${response.status}`,
+      );
+    }
+
+    const submissions = (await response.json()) as SecSubmissionsResponse;
+    results.push({ company, submissions });
+  }
+
+  return results;
 }
